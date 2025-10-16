@@ -10,4 +10,13 @@ readme = "README.md"
 edition = "2024"
 
 [dependencies]
-bevy = { version = "0.17", default-features = false }
+bevy = { version = "0.17" }
+
+[features]
+log = []
+ui = []
+
+# [features]
+# default = ["ui"]
+# log = ["bevy/bevy_log"]
+# ui = ["bevy/bevy_ui"]

@@ -1,13 +1,8 @@
-use std::f32::EPSILON;
+use crate::prelude::*;
 
 use bevy::{
     color::palettes::tailwind::{ORANGE_400, PURPLE_400},
     prelude::*,
-};
-
-use crate::{
-    billboard::{BillboardOf, BillboardSet, Billboards},
-    camera::WorldCamera,
 };
 
 pub struct Extremes {
@@ -209,7 +204,6 @@ fn update_billboard_aabb(
             && let Some(positions) = mesh.attribute(Mesh::ATTRIBUTE_POSITION)
             && let Some(floats) = positions.as_float3()
         {
-            info!("====NEW LOOP====");
             builder.reset();
             let global_transform = glob_trns.compute_transform();
 
@@ -229,8 +223,6 @@ fn update_billboard_aabb(
                 //billboard_aabb.handle(cam_location, world_position);
             }
             billboard_aabb.set(&builder);
-
-            info!("====END LOOP====");
 
             // for position in billboard_aabb.world_positions() {
             //     commands.spawn((
