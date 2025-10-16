@@ -1,6 +1,12 @@
 [package]
 name = "bevy_worldspace"
-version = "0.1.0"
+version = "0.0.1"
+authors = ["dsgallups <dsgallups@protonmail.com>"]
+repository = "https://github.com/dsgallups/bevy_worldspace"
+description = "A ui/3d worldspace conversion library for arbitrary data"
+license = "MIT or Apache-2.0"
+documentation = "https://docs.rs/bevy_worldspace"
+readme = "README.md"
 edition = "2024"
 
 [dependencies]
