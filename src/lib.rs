@@ -1,5 +1,4 @@
 pub mod aabb;
-#[cfg(feature = "ui")]
 pub mod ui;
 //pub mod world_stuff;
 
@@ -9,7 +8,6 @@ use crate::aabb::BillboardAabb;
 
 pub mod prelude {
     pub use crate::aabb::*;
-    #[cfg(feature = "ui")]
     pub use crate::ui::*;
     pub use crate::{BillboardOf, BillboardSet, Billboards, WorldCamera, WorldspacePlugin};
 }

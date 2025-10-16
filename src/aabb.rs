@@ -1,9 +1,5 @@
 use crate::prelude::*;
-
-use bevy::{
-    color::palettes::tailwind::{ORANGE_400, PURPLE_400},
-    prelude::*,
-};
+use bevy::prelude::*;
 
 pub struct Extremes {
     coordinate: f32,
@@ -66,7 +62,7 @@ impl AabbBuilder {
         &mut self,
         camera_location: Vec2,
         world_position: Vec3,
-        local_vertex_position: Vec3,
+        #[expect(unused_variables)] local_vertex_position: Vec3,
     ) {
         const EPS: f32 = 4.;
         // info!(
@@ -121,70 +117,37 @@ impl BillboardAabb {
         self.north = builder.north.result();
         self.south = builder.south.result();
     }
-}
+    pub fn ui_east(&self) -> Vec2 {
+        self.east.0
+    }
+    pub fn world_east(&self) -> Vec3 {
+        self.east.1
+    }
 
-#[derive(Resource)]
-struct DebugStuff {
-    mesh: Handle<Mesh>,
-    west: Handle<StandardMaterial>,
-    east: Handle<StandardMaterial>,
-    north: Handle<StandardMaterial>,
-    south: Handle<StandardMaterial>,
-}
-impl FromWorld for DebugStuff {
-    fn from_world(world: &mut World) -> Self {
-        let mesh = world.resource_mut::<Assets<Mesh>>().add(Sphere::new(0.2));
-        let mut mat = world.resource_mut::<Assets<StandardMaterial>>();
-        Self {
-            mesh,
-            east: mat.add(Color::from(ORANGE_400)),
-            west: mat.add(Color::from(PURPLE_400)),
-            north: mat.add(Color::WHITE),
-            south: mat.add(Color::BLACK),
-        }
+    pub fn ui_west(&self) -> Vec2 {
+        self.west.0
+    }
+    pub fn world_west(&self) -> Vec3 {
+        self.west.1
+    }
+
+    pub fn ui_north(&self) -> Vec2 {
+        self.north.0
+    }
+    pub fn world_north(&self) -> Vec3 {
+        self.north.1
+    }
+
+    pub fn ui_south(&self) -> Vec2 {
+        self.south.0
+    }
+    pub fn world_south(&self) -> Vec3 {
+        self.south.1
     }
 }
 
-// impl BillboardAabb {
-//     pub fn reset(&mut self) {
-//         self.east = (Vec2::ZERO, Vec3::ZERO);
-//         self.west = (Vec2::ZERO, Vec3::ZERO);
-//         self.north = (Vec2::ZERO, Vec3::ZERO);
-//         self.south = (Vec2::ZERO, Vec3::ZERO);
-//     }
-
-//     pub fn world_positions(&self) -> [Vec3; 4] {
-//         [self.east.1, self.west.1, self.north.1, self.south.1]
-//     }
-
-//     /// This function will take the location,
-//     /// and determine if it's the east-most, northern-most, southern-most
-//     /// or western-most point.
-//     fn handle(&mut self, camera_location: Vec2, world_position: Vec3) {
-//         if self.east.0 == Vec2::ZERO || camera_location.x > self.east.0.x {
-//             self.east = (camera_location, world_position);
-//         }
-
-//         if self.west.0 == Vec2::ZERO || camera_location.x < self.west.0.x {
-//             self.west = (camera_location, world_position);
-//         }
-
-//         // topmost point is the lowest y in screen coordinates
-//         if self.north.0 == Vec2::ZERO || camera_location.y < self.north.0.y {
-//             self.north = (camera_location, world_position);
-//         }
-
-//         // bottom most point is the  highest y in screen coordinates
-//         if self.south.0 == Vec2::ZERO || camera_location.y > self.south.0.y {
-//             self.south = (camera_location, world_position);
-//         }
-//     }
-// }
-
 pub(super) fn plugin(app: &mut App) {
-    app.init_resource::<DebugStuff>();
     app.add_systems(Update, update_billboard_aabb.in_set(BillboardSet::Aabb));
-    app.add_systems(Update, debug.in_set(BillboardSet::UiTransform));
 }
 
 fn update_billboard_aabb(
@@ -219,86 +182,8 @@ fn update_billboard_aabb(
                     continue;
                 };
                 builder.handle(cam_location, world_position, local_vertex_position);
-
-                //billboard_aabb.handle(cam_location, world_position);
             }
             billboard_aabb.set(&builder);
-
-            // for position in billboard_aabb.world_positions() {
-            //     commands.spawn((
-            //         Mesh3d(meshes.add(Sphere::new(0.2))),
-            //         MeshMaterial3d(mat.0.clone()),
-            //         Transform::from_translation(position),
-            //         VertexOf(mesh_e),
-            //     ));
-            // }
         }
     }
 }
-
-#[derive(Component)]
-#[relationship_target(relationship = VertexOf)]
-pub struct Vertices(Vec<Entity>);
-
-#[derive(Component)]
-#[relationship(relationship_target = Vertices)]
-pub struct VertexOf(pub Entity);
-fn debug(
-    mut commands: Commands,
-    billboards: Populated<(Entity, &BillboardAabb, Option<&Vertices>)>,
-    stuff: Res<DebugStuff>,
-) {
-    for (entity, aabb, vertices) in billboards {
-        if let Some(vertices) = vertices {
-            for v in &vertices.0 {
-                commands.entity(*v).despawn();
-            }
-        }
-        let mut spawn_fn = |position: Vec3, material: Handle<StandardMaterial>| {
-            commands.spawn((
-                Mesh3d(stuff.mesh.clone()),
-                MeshMaterial3d(material.clone()),
-                Transform::from_translation(position),
-                VertexOf(entity),
-            ));
-        };
-
-        spawn_fn(aabb.east.1, stuff.east.clone());
-        spawn_fn(aabb.west.1, stuff.west.clone());
-        spawn_fn(aabb.north.1, stuff.north.clone());
-        spawn_fn(aabb.south.1, stuff.south.clone());
-    }
-}
-
-/*
-let Ok((mesh_handle, glob_trns)) = mesh_handles.get(billboard_of.0) else {
-    continue;
-};
-
-let Some(mesh) = meshes.get(&mesh_handle.0) else {
-    warn!("no mesh");
-    continue;
-};
-
-let Some(positions) = mesh.attribute(Mesh::ATTRIBUTE_POSITION) else {
-    warn!("no vertices");
-    continue;
-};
-let Some(floats) = positions.as_float3() else {
-    warn!("not floats");
-    continue;
-};
-let global_transform = glob_trns.compute_transform();
-
-for position in floats.iter().map(|[x, y, z]| Vec3::new(*x, *y, *z)) {
-    let world_position = global_transform.translation
-        + (global_transform.rotation * (global_transform.scale * position));
-
-    let Ok(cam_location) = camera.world_to_viewport(camera_transform, world_position)
-    else {
-        continue;
-    };
-
-    billboard_aabb.handle(cam_location);
-}
- */
