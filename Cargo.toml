@@ -10,3 +10,4 @@ readme = "README.md"
 edition = "2024"
 
 [dependencies]
+bevy = { version = "0.17", default-features = false }
