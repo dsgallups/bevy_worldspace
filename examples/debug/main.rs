@@ -72,7 +72,7 @@ pub struct Vertices(Vec<Entity>);
 pub struct VertexOf(pub Entity);
 fn debug(
     mut commands: Commands,
-    billboards: Populated<(Entity, &BillboardAabb, Option<&Vertices>)>,
+    billboards: Populated<(Entity, &AnchorAabb, Option<&Vertices>)>,
     stuff: Res<DebugStuff>,
 ) {
     for (entity, aabb, vertices) in billboards {

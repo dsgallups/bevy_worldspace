@@ -103,14 +103,14 @@ impl AabbBuilder {
 
 /// Holds the most extreme vertices of each cardinal direction
 #[derive(Component, Default)]
-pub struct BillboardAabb {
+pub struct AnchorAabb {
     east: (Vec2, Vec3),
     west: (Vec2, Vec3),
     north: (Vec2, Vec3),
     south: (Vec2, Vec3),
 }
 
-impl BillboardAabb {
+impl AnchorAabb {
     fn set(&mut self, builder: &AabbBuilder) {
         self.east = builder.east.result();
         self.west = builder.west.result();
@@ -147,11 +147,11 @@ impl BillboardAabb {
 }
 
 pub(super) fn plugin(app: &mut App) {
-    app.add_systems(Update, update_billboard_aabb.in_set(BillboardSet::Aabb));
+    app.add_systems(Update, update_billboard_aabb.in_set(WorldspaceSet::Aabb));
 }
 
 fn update_billboard_aabb(
-    billboards: Populated<(&BillboardOf, &mut BillboardAabb)>,
+    billboards: Populated<(&BillboardOf, &mut AnchorAabb)>,
     mesh_handles: Query<(&Mesh3d, &GlobalTransform), With<Billboards>>,
     meshes: Res<Assets<Mesh>>,
     camera: Query<(&Camera, &GlobalTransform), With<WorldCamera>>,

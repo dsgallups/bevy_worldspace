@@ -1,11 +1,11 @@
-use crate::{BillboardSet, WorldCamera, prelude::*};
+use crate::{WorldCamera, WorldspaceSet, prelude::*};
 use bevy::prelude::*;
 
 pub fn plugin(app: &mut App) {
     app.add_systems(Startup, setup);
     app.add_systems(
         Update,
-        update_billboard_transforms.in_set(BillboardSet::UiTransform),
+        update_billboard_transforms.in_set(WorldspaceSet::UiTransform),
     );
     app.add_observer(on_new_ui_billboard);
 }
@@ -40,7 +40,7 @@ fn on_new_ui_billboard(
 }
 
 fn update_billboard_transforms(
-    billboards: Populated<(&mut UiTransform, &BillboardOf, &BillboardAabb)>,
+    billboards: Populated<(&mut UiTransform, &BillboardOf, &AnchorAabb)>,
     transforms: Query<&GlobalTransform>,
     mesh_handles: Query<&Mesh3d>,
     meshes: Res<Assets<Mesh>>,
