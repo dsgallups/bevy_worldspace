@@ -60,42 +60,42 @@ impl AabbBuilder {
 
     pub fn handle(
         &mut self,
+        tolerance: f32,
         camera_location: Vec2,
         world_position: Vec3,
         #[expect(unused_variables)] local_vertex_position: Vec3,
     ) {
-        const EPS: f32 = 4.;
         // info!(
         //     "\nPoint: {camera_location:?}\nworld position: {world_position:?}\nlocal position: {local_vertex_position:?}\ncoord: {}",
         //     self.east.coordinate
         // );
-        if self.east.points.is_empty() || camera_location.x > self.east.coordinate + EPS {
+        if self.east.points.is_empty() || camera_location.x > self.east.coordinate + tolerance {
             // info!("Won");
             self.east
                 .set_new(camera_location.x, camera_location, world_position);
-        } else if (camera_location.x - self.east.coordinate).abs() <= EPS {
+        } else if (camera_location.x - self.east.coordinate).abs() <= tolerance {
             // info!("Pushing");
             self.east.push(camera_location, world_position);
         }
 
-        if self.west.points.is_empty() || camera_location.x < self.west.coordinate + EPS {
+        if self.west.points.is_empty() || camera_location.x < self.west.coordinate + tolerance {
             self.west
                 .set_new(camera_location.x, camera_location, world_position);
-        } else if (camera_location.x - self.west.coordinate).abs() <= EPS {
+        } else if (camera_location.x - self.west.coordinate).abs() <= tolerance {
             self.west.push(camera_location, world_position);
         }
 
-        if self.north.points.is_empty() || camera_location.y < self.north.coordinate + EPS {
+        if self.north.points.is_empty() || camera_location.y < self.north.coordinate + tolerance {
             self.north
                 .set_new(camera_location.y, camera_location, world_position);
-        } else if (camera_location.y - self.north.coordinate).abs() <= EPS {
+        } else if (camera_location.y - self.north.coordinate).abs() <= tolerance {
             self.north.push(camera_location, world_position);
         }
 
-        if self.south.points.is_empty() || camera_location.y > self.south.coordinate + EPS {
+        if self.south.points.is_empty() || camera_location.y > self.south.coordinate + tolerance {
             self.south
                 .set_new(camera_location.y, camera_location, world_position);
-        } else if (camera_location.y - self.south.coordinate).abs() <= EPS {
+        } else if (camera_location.y - self.south.coordinate).abs() <= tolerance {
             self.south.push(camera_location, world_position);
         }
     }
@@ -151,28 +151,31 @@ pub(super) fn plugin(app: &mut App) {
 }
 
 fn update_billboard_aabb(
-    billboards: Populated<(&BillboardOf, &mut AnchorAabb)>,
-    mesh_handles: Query<(&Mesh3d, &GlobalTransform), With<Billboards>>,
+    billboards: Populated<(&Anchor, &mut AnchorAabb, &Mesh3d, &GlobalTransform)>,
     meshes: Res<Assets<Mesh>>,
     camera: Query<(&Camera, &GlobalTransform), With<WorldCamera>>,
     mut builder: Local<AabbBuilder>,
 ) {
     let Ok((camera, camera_transform)) = camera.single() else {
+        warn!("no camera");
         return;
     };
 
-    for (billboard_of, mut billboard_aabb) in billboards {
-        if let Ok((mesh_handle, glob_trns)) = mesh_handles.get(billboard_of.0)
-            && let Some(mesh) = meshes.get(&mesh_handle.0)
+    for (anchor, mut billboard_aabb, mesh_handle, glob_trns) in billboards {
+        if let Some(mesh) = meshes.get(&mesh_handle.0)
             && let Some(positions) = mesh.attribute(Mesh::ATTRIBUTE_POSITION)
             && let Some(floats) = positions.as_float3()
         {
+            let id = mesh.primitive_topology();
+
+            info!("\n===START===\nTopology: {:?}", id);
             builder.reset();
             let global_transform = glob_trns.compute_transform();
 
             for vertex_position in floats.iter().map(|[x, y, z]| Vec3::new(*x, *y, *z)) {
                 let local_vertex_position =
                     global_transform.rotation * (global_transform.scale * vertex_position);
+                info!("VERTEX POSITION: {:?}", vertex_position);
 
                 let world_position = global_transform.translation
                     + (global_transform.rotation * (global_transform.scale * vertex_position));
@@ -181,9 +184,16 @@ fn update_billboard_aabb(
                 else {
                     continue;
                 };
-                builder.handle(cam_location, world_position, local_vertex_position);
+                builder.handle(
+                    anchor.tolerance(),
+                    cam_location,
+                    world_position,
+                    local_vertex_position,
+                );
             }
             billboard_aabb.set(&builder);
+
+            info!("\n===END===\n");
         }
     }
 }

@@ -16,6 +16,9 @@ bevy = { version = "0.17" }
 log = []
 ui = []
 
+[dev-dependencies]
+bevy = { version = "0.17", features = ["hotpatching"] }
+
 # [features]
 # default = ["ui"]
 # log = ["bevy/bevy_log"]

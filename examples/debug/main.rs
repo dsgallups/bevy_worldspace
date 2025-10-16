@@ -1,16 +1,27 @@
 use std::f32::consts::FRAC_PI_2;
 
 use bevy::{
-    color::palettes::tailwind::{BLUE_300, ORANGE_400, PURPLE_400},
+    color::palettes::tailwind::{ORANGE_400, PURPLE_400, RED_300},
     prelude::*,
+    window::WindowResolution,
 };
-use bevy_worldspace::prelude::*;
+use bevy_worldspace::{Anchor, prelude::*};
 
 fn main() {
     let mut app = App::new();
-    app.add_plugins((DefaultPlugins, WorldspacePlugin));
+    app.add_plugins((
+        DefaultPlugins.set(WindowPlugin {
+            primary_window: Some(Window {
+                resolution: WindowResolution::new(1920, 1080),
+                ..default()
+            }),
+            ..default()
+        }),
+        WorldspacePlugin,
+    ));
     app.init_resource::<DebugStuff>();
-    app.add_systems(Startup, setup).add_systems(Update, debug);
+    app.add_systems(Startup, setup)
+        .add_systems(Update, insert_anchor_spheres.after(WorldspaceSet::Aabb));
     app.run();
 }
 
@@ -42,6 +53,7 @@ fn setup(
     mut materials: ResMut<Assets<StandardMaterial>>,
 ) {
     commands.spawn((
+        WorldCamera,
         Camera3d::default(),
         Transform::from_translation(Vec3::splat(8.)).looking_at(Vec3::ZERO, Vec3::Y),
     ));
@@ -57,9 +69,10 @@ fn setup(
     ));
 
     commands.spawn((
-        Mesh3d(meshes.add(Cuboid::default())),
-        MeshMaterial3d(materials.add(Color::Srgba(BLUE_300))),
-        Transform::from_xyz(0., 1., 0.),
+        Anchor::default(),
+        Mesh3d(meshes.add(Sphere::default())),
+        MeshMaterial3d(materials.add(Color::Srgba(RED_300))),
+        Transform::from_xyz(2., 1., -2.),
     ));
 }
 
@@ -70,7 +83,7 @@ pub struct Vertices(Vec<Entity>);
 #[derive(Component)]
 #[relationship(relationship_target = Vertices)]
 pub struct VertexOf(pub Entity);
-fn debug(
+fn insert_anchor_spheres(
     mut commands: Commands,
     billboards: Populated<(Entity, &AnchorAabb, Option<&Vertices>)>,
     stuff: Res<DebugStuff>,

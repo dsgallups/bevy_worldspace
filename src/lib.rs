@@ -9,7 +9,9 @@ use crate::aabb::AnchorAabb;
 pub mod prelude {
     pub use crate::aabb::*;
     pub use crate::ui::*;
-    pub use crate::{BillboardOf, Billboards, WorldCamera, WorldspacePlugin, WorldspaceSet};
+    pub use crate::{
+        Anchor, BillboardOf, Billboards, WorldCamera, WorldspacePlugin, WorldspaceSet,
+    };
 }
 
 #[derive(Component, Reflect)]
@@ -23,7 +25,19 @@ pub enum WorldspaceSet {
 
 #[derive(Component, Reflect)]
 #[require(AnchorAabb)]
-pub struct Anchor;
+pub struct Anchor {
+    pub tolerance: f32,
+}
+impl Anchor {
+    pub fn tolerance(&self) -> f32 {
+        self.tolerance
+    }
+}
+impl Default for Anchor {
+    fn default() -> Self {
+        Self { tolerance: 10. }
+    }
+}
 
 #[derive(Component, Reflect)]
 #[relationship_target(relationship = BillboardOf, linked_spawn)]
